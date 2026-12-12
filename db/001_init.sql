@@ -1,6 +1,4 @@
--- Ziro registry schema. Apply in the Supabase SQL editor or with `supabase db push`.
-
-create extension if not exists pgcrypto;
+-- Ziro registry schema (Neon Postgres). Apply with: psql "$DATABASE_URL" -f db/001_init.sql
 
 create table public.creators (
   id               uuid primary key default gen_random_uuid(),
@@ -45,14 +43,8 @@ create table public.calls (
 create index calls_skill_id_created_at_idx on public.calls (skill_id, created_at desc);
 
 -- Paid (settled) call counts per skill, for the listing page.
-create view public.skill_call_counts with (security_invoker = true) as
+create view public.skill_call_counts as
   select s.id as skill_id, s.slug, count(c.tx_hash) as paid_calls
   from public.skills s
   left join public.calls c on c.skill_id = s.id and c.tx_hash is not null
   group by s.id, s.slug;
-
--- RLS on, no policies: only the service role (used by skills-api and registry-api) can read or write.
--- The web app reads through registry-api, never directly.
-alter table public.creators enable row level security;
-alter table public.skills   enable row level security;
-alter table public.calls    enable row level security;
