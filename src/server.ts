@@ -2,6 +2,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { timingSafeEqual } from "node:crypto";
 import { prisma } from "./db.js";
 import type { Prisma } from "./generated/prisma/client.js";
+import { verifySkill, VerifyBusyError } from "./verify.js";
 
 const PORT = Number(process.env.PORT ?? 4022);
 const CORS_ORIGINS = (process.env.CORS_ORIGINS ?? "http://localhost:5173").split(",").map((s) => s.trim());
@@ -201,12 +202,36 @@ app.post(
         skillMdUrl: b.skillMdUrl,
         endpointUrl: b.endpointUrl,
         httpMethod: b.httpMethod === "GET" ? "GET" : "POST",
+        exampleInput: b.exampleInput && typeof b.exampleInput === "object" ? b.exampleInput : undefined,
         priceUsdc: String(b.priceUsdc),
         network: b.network ?? "stellar:testnet",
       },
       include: skillInclude,
     });
     res.status(201).json(publicSkill(skill, 0));
+  }),
+);
+
+// Spends USDC (one skill-scan call), so it sits behind the admin secret too.
+app.post(
+  "/skills/:slug/verify",
+  requireAdmin,
+  wrap(async (req, res) => {
+    const skill = await prisma.skill.findUnique({ where: { slug: String(req.params.slug) }, include: skillInclude });
+    if (!skill) {
+      res.status(404).json({ error: "Skill not found" });
+      return;
+    }
+    try {
+      const report = await verifySkill(skill);
+      res.status(report.status === "pending" ? 422 : 200).json({ slug: skill.slug, ...report });
+    } catch (e) {
+      if (e instanceof VerifyBusyError) {
+        res.status(409).json({ error: e.message });
+        return;
+      }
+      throw e;
+    }
   }),
 );
 
