@@ -9,6 +9,8 @@ const CORS_ORIGINS = (process.env.CORS_ORIGINS ?? "http://localhost:5173").split
 const ADMIN_SECRET = process.env.REGISTRY_ADMIN_SECRET ?? "";
 
 const app = express();
+// Behind Render's proxy: trust X-Forwarded-* so URLs (x402 resource, skills.json links) use https.
+app.set("trust proxy", true);
 app.use(express.json({ limit: "64kb" }));
 
 // Reads are public; the browser app needs CORS.
