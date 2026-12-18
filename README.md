@@ -44,11 +44,11 @@ For local verification against a local `skills-api`, set `VERIFY_URL_REWRITE=htt
 Requires Node.js `>=24`.
 
 ```bash
-npm install                 # also runs prisma generate
+pnpm install                # also runs prisma generate
 cp .env.example .env        # set DATABASE_URL and secrets
-npm run db:deploy           # apply migrations
-npm run db:seed             # first creator + repo-brief, issue-triage, skill-scan
-npm run dev                 # http://localhost:4022
+pnpm db:deploy              # apply migrations
+pnpm db:seed                # first creator + repo-brief, issue-triage, skill-scan
+pnpm dev                    # http://localhost:4022
 ```
 
 ### Environment variables
@@ -65,7 +65,7 @@ npm run dev                 # http://localhost:4022
 
 ## Database schema
 
-`prisma/schema.prisma` and `prisma/migrations` are owned by this repository. [ziro-hq/skills-api](https://github.com/ziro-hq/skills-api) keeps a copy of `schema.prisma` only to generate its Prisma client for call logging. When changing the schema here, run `npm run db:migrate`, then copy the updated `schema.prisma` across to `skills-api`.
+`prisma/schema.prisma` and `prisma/migrations` are owned by this repository. [ziro-hq/skills-api](https://github.com/ziro-hq/skills-api) keeps a copy of `schema.prisma` only to generate its Prisma client for call logging. When changing the schema here, run `pnpm db:migrate`, then copy the updated `schema.prisma` across to `skills-api`.
 
 ## Ziro repositories
 
